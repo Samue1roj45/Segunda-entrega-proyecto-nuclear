@@ -107,7 +107,7 @@ public class FachadaNotificaciones {
         String mensaje = practica.mensajePersonalizado() == null ? "" : practica.mensajePersonalizado();
         for (AutorizacionRef autorizacion : catalogo.autorizacionesDePractica(practica.id())) {
             String clave = "CAMBIO:" + practica.id() + ":" + motivo + sufijoClave + ":" + autorizacion.estudianteId();
-            String cuerpo = "La practica '" + practica.nombre() + "' tuvo un cambio (" + motivo + "). "
+            String cuerpo = "La práctica '" + practica.nombre() + "' tuvo un cambio (" + motivo + "). "
                     + mensaje;
             resumen = resumen.acumular(publicador.publicar(new EventoAcademico(
                     TipoNotificacion.CAMBIO_PRACTICA,
@@ -115,7 +115,7 @@ public class FachadaNotificaciones {
                     practica.id(),
                     autorizacion.estudianteId(),
                     null,
-                    "Cambio en practica " + practica.nombre(),
+                    "Cambio en la práctica " + practica.nombre(),
                     cuerpo)));
         }
         return resumen;
@@ -135,7 +135,7 @@ public class FachadaNotificaciones {
             if (!Objects.equals(participacion.getPracticaId(), practica.id())) {
                 continue;
             }
-            String cuerpo = "Se publico la calificacion del intento " + participacion.getNumeroIntento()
+            String cuerpo = "Se publicó la calificación del intento " + participacion.getNumeroIntento()
                     + " de '" + practica.nombre() + "'. Nota: " + resultado.getNotaFinal()
                     + " / " + resultado.getEscalaMaxima() + ".";
             resumen = resumen.acumular(publicador.publicar(new EventoAcademico(
@@ -144,7 +144,7 @@ public class FachadaNotificaciones {
                     practica.id(),
                     participacion.getEstudianteId(),
                     participacion.getId(),
-                    "Calificacion publicada: " + practica.nombre(),
+                    "Calificación publicada: " + practica.nombre(),
                     cuerpo)));
         }
         return resumen;
@@ -191,7 +191,7 @@ public class FachadaNotificaciones {
                 estudianteId,
                 null,
                 "Convocatoria: " + practica.nombre(),
-                "Hola " + nombre + ", fuiste convocado a la practica '" + practica.nombre() + "'." + extra);
+                "Hola " + nombre + ", fuiste convocado a la práctica '" + practica.nombre() + "'." + extra);
     }
 
     private NotificacionRespuesta toRespuesta(Notificacion n) {

@@ -64,9 +64,9 @@ public class FachadaRetroalimentacion {
                 participacion.getPracticaId(),
                 participacion.getEstudianteId(),
                 participacion.getId(),
-                "Retroalimentacion de " + practica.nombre(),
-                "El docente publico retroalimentacion del intento " + participacion.getNumeroIntento()
-                        + " de la practica '" + practica.nombre() + "'."));
+                "Retroalimentación de " + practica.nombre(),
+                "El docente publicó retroalimentación del intento " + participacion.getNumeroIntento()
+                        + " de la práctica '" + practica.nombre() + "'."));
         return describir(retro);
     }
 

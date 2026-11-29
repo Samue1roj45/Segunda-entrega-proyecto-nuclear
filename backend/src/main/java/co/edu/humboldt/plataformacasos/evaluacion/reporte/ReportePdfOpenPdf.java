@@ -37,7 +37,7 @@ public final class ReportePdfOpenPdf {
             document.open();
             Font titulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 14);
             Font normal = FontFactory.getFont(FontFactory.HELVETICA, 9);
-            document.add(new Paragraph("Reporte de evaluacion — participaciones y resultados", titulo));
+            document.add(new Paragraph("Reporte de evaluación — participaciones y resultados", titulo));
             document.add(new Paragraph(
                     "Cada fila es un intento. Nota intento no se combina. Oficial = SI marca la nota elegida por el docente.",
                     normal));
