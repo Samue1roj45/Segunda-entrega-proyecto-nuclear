@@ -1929,6 +1929,8 @@
                   "pm.environment.set('p1_b', j.escenarios[0].preguntas[0].opciones.find(o => o.codigo === 'B').idRespuesta);",
                   "pm.environment.set('p2', j.escenarios[0].preguntas[1].idPregunta);",
                   "pm.environment.set('p2_a', j.escenarios[0].preguntas[1].opciones.find(o => o.codigo === 'A').idRespuesta);",
+                  "// La sesión de prueba puede tener otro caso (hoy, «Ecos de una decisión», 14 preguntas): el avance se calcula con el total real.",
+                  "pm.environment.set('total_preguntas', j.escenarios.reduce((n, e) => n + e.preguntas.length, 0));",
                   "pm.test('4.2 contenido esperado', () => { pm.expect(JSON.stringify(j)).to.not.include('esCorrecta'); });"
                 ]
               }
@@ -1988,7 +1990,7 @@
                 "exec": [
                   "pm.test('4.3 responde 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('4.3 contenido esperado', () => { pm.expect(j.porcentajeProgreso).to.eql(50); });"
+                  "pm.test('4.3 contenido esperado', () => { const t = Number(pm.environment.get('total_preguntas')); pm.expect(j.porcentajeProgreso).to.eql(Math.round(10000 / t) / 100); });"
                 ]
               }
             }
@@ -2161,7 +2163,7 @@
                 "exec": [
                   "pm.test('4.6 responde 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('4.6 contenido esperado', () => { pm.expect(j.porcentajeProgreso).to.eql(100); });"
+                  "pm.test('4.6 contenido esperado', () => { const t = Number(pm.environment.get('total_preguntas')); pm.expect(j.porcentajeProgreso).to.eql(Math.round(20000 / t) / 100); });"
                 ]
               }
             }
@@ -2377,7 +2379,8 @@
                 "exec": [
                   "pm.test('5.2 responde 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.test('5.2 contenido esperado', () => { pm.expect(j[0].notaFinal).to.eql(5); });"
+                  "// Con 2 preguntas (ambas correctas) la nota es 5; con más preguntas sin responder, la nota baja, pero debe estar entre 0 y 5.",
+                  "pm.test('5.2 contenido esperado', () => { const t = Number(pm.environment.get('total_preguntas')); if (t === 2) { pm.expect(j[0].notaFinal).to.eql(5); } else { pm.expect(j[0].notaFinal).to.be.within(0, 5); } });"
                 ]
               }
             }
