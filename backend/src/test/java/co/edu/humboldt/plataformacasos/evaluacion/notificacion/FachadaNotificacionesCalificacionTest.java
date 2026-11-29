@@ -61,16 +61,16 @@ class FachadaNotificacionesCalificacionTest {
                 1L,
                 10L,
                 3L,
-                "Calificacion publicada: Practica 1",
-                "Se publico la calificacion del intento 1 de 'Practica 1'. Nota: 50.00 / 100."));
+                "Calificación publicada: Practica 1",
+                "Se publicó la calificación del intento 1 de 'Practica 1'. Nota: 50.00 / 100."));
         verify(publicador, never()).publicar(new EventoAcademico(
                 TipoNotificacion.CALIFICACION,
                 "CALIFICACION:4",
                 9L,
                 11L,
                 4L,
-                "Calificacion publicada: Practica 1",
-                "Se publico la calificacion del intento 1 de 'Practica 1'. Nota: 80.00 / 100."));
+                "Calificación publicada: Practica 1",
+                "Se publicó la calificación del intento 1 de 'Practica 1'. Nota: 80.00 / 100."));
         verify(resultados, never()).save(any());
     }
 
