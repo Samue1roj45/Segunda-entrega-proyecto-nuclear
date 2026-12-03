@@ -14,6 +14,9 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 
@@ -39,11 +42,30 @@ public class ConfiguracionJwt {
             new SecureRandom().nextBytes(aleatoria);
             return new SecretKeySpec(aleatoria, ALGORITMO_HMAC);
         }
-        byte[] clave = Base64.getDecoder().decode(secreto.trim());
-        if (clave.length < BYTES_MINIMOS_CLAVE) {
-            throw new IllegalStateException("JWT_SECRETO debe tener al menos " + BYTES_MINIMOS_CLAVE + " bytes");
+        return new SecretKeySpec(claveDesde(secreto.trim()), ALGORITMO_HMAC);
+    }
+
+    /**
+     * Base64 de al menos 32 bytes (p. ej. {@code openssl rand -base64 32}) se usa tal cual. Cualquier otro valor de al
+     * menos 32 caracteres (como el que genera el botón "Generate" de Render) se convierte en clave con SHA-256.
+     */
+    static byte[] claveDesde(String secreto) {
+        try {
+            byte[] clave = Base64.getDecoder().decode(secreto);
+            if (clave.length >= BYTES_MINIMOS_CLAVE) {
+                return clave;
+            }
+        } catch (IllegalArgumentException noEsBase64) {
+            // se trata como texto
         }
-        return new SecretKeySpec(clave, ALGORITMO_HMAC);
+        if (secreto.length() < BYTES_MINIMOS_CLAVE) {
+            throw new IllegalStateException("JWT_SECRETO debe tener al menos " + BYTES_MINIMOS_CLAVE + " caracteres");
+        }
+        try {
+            return MessageDigest.getInstance("SHA-256").digest(secreto.getBytes(StandardCharsets.UTF_8));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @Bean
