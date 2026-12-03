@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, inject, signal } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, NgZone, inject, signal, viewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
@@ -89,6 +89,16 @@ import { SesionService } from '../../core/sesion.service';
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5" /></svg>
           </button>
 
+          <div class="separador"><span>o continúa con</span></div>
+          <div class="sociales">
+            <div #botonGoogle class="boton-google" [hidden]="!googleListo()"></div>
+            @if (!googleListo()) {
+              <button type="button" class="social-ancho" (click)="googleNoDisponible()">
+                <span class="g" aria-hidden="true">G</span><span>Continuar con Google</span>
+              </button>
+            }
+          </div>
+
           <button type="button" class="cambio" (click)="alternarTipo()">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.15" /><path d="M5.2 19.2c.9-3.3 3.4-5 6.8-5s5.9 1.7 6.8 5" /></svg>
             <span class="cambio-texto">
@@ -108,7 +118,7 @@ import { SesionService } from '../../core/sesion.service';
     .escena::before { content: ''; position: fixed; left: 0; right: 0; top: 43vh; height: 18vh; background: linear-gradient(180deg, rgba(var(--d-207_198_230),0), rgba(var(--d-207_198_230),.96) 55%); pointer-events: none; }
     /* Móvil / tableta vertical: el render queda de fondo y la tarjeta fluye debajo de la marca. */
     .tarjeta {
-      position: relative; container-type: inline-size; aspect-ratio: 610 / 668;
+      position: relative; container-type: inline-size; aspect-ratio: 610 / 716;
       width: min(92vw, 460px); margin: 3vh auto 5vh; z-index: 1;
       border-radius: 6.6% / 5.8%; overflow: visible;
       background: linear-gradient(160deg, rgba(255,255,255,.62), rgba(var(--d-236_229_250),.5) 55%, rgba(222,212,245,.45));
@@ -271,8 +281,31 @@ import { SesionService } from '../../core/sesion.service';
     .ingresar:focus-visible { outline: 3px solid rgba(var(--d-138_119_184),.6); outline-offset: 2px; }
     .ingresar:disabled { opacity: .75; cursor: progress; }
 
+    .separador { left: calc(var(--u) * 67); width: calc(var(--u) * 478); top: calc(var(--u) * 556); height: calc(var(--u) * 24); display: flex; align-items: center; gap: calc(var(--u) * 22); font-size: max(calc(var(--u) * 15), 12px); color: #7b7092; }
+    .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: rgba(110,96,145,.35); }
+
+    .sociales { left: calc(var(--u) * 67); width: calc(var(--u) * 478); top: calc(var(--u) * 596); height: calc(var(--u) * 70); align-items: center; display: flex; justify-content: center; gap: calc(var(--u) * 26); }
+    .social {
+      width: calc(var(--u) * 72); height: calc(var(--u) * 70); border-radius: calc(var(--u) * 20); display: grid; place-items: center; cursor: pointer;
+      background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.16)); border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 10px 22px -14px rgba(var(--d-94_74_138),.35), inset 0 1px 0 rgba(255,255,255,.85); transition: transform .2s, background .2s;
+    }
+    .social svg { width: calc(var(--u) * 34); height: calc(var(--u) * 34); }
+    .g { font-family: 'Figtree', sans-serif; font-weight: 700; font-size: calc(var(--u) * 34); line-height: 1; color: var(--d-4a3a6b); }
+    .boton-google { display: flex; justify-content: center; width: calc(var(--u) * 478); max-width: 100%; }
+    .boton-google[hidden] { display: none; }
+    .social-ancho {
+      width: calc(var(--u) * 478); max-width: 100%; height: calc(var(--u) * 62); border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: .6rem; cursor: pointer;
+      font: 600 max(calc(var(--u) * 20), 14px) 'Figtree', sans-serif; color: var(--d-4a3a6b);
+      background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.4)); border: 1px solid rgba(255,255,255,.8);
+      box-shadow: 0 10px 22px -14px rgba(var(--d-94_74_138),.35), inset 0 1px 0 rgba(255,255,255,.85);
+    }
+    .social-ancho:focus-visible { outline: 3px solid rgba(var(--d-138_119_184),.6); outline-offset: 2px; }
+    .social:hover { transform: translateY(-2px); background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.5)); }
+    .social:focus-visible { outline: 3px solid rgba(var(--d-138_119_184),.6); outline-offset: 2px; }
+
     .cambio {
-      left: calc(var(--u) * 67); top: calc(var(--u) * 590); width: calc(var(--u) * 478); height: calc(var(--u) * 68);
+      left: calc(var(--u) * 67); top: calc(var(--u) * 690); width: calc(var(--u) * 478); height: calc(var(--u) * 68);
       display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 10);
       border: 0; border-radius: calc(var(--u) * 34); background: var(--d-4a3a6b); color: #fff;
     }
@@ -328,6 +361,9 @@ export class Login extends ConOperaciones implements AfterViewInit {
   ];
   private readonly sesiones = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly zona = inject(NgZone);
+  private readonly botonGoogle = viewChild<ElementRef<HTMLElement>>('botonGoogle');
+  protected readonly googleListo = signal(false);
 
   protected readonly esEstudiante = signal(false);
   protected readonly verClave = signal(false);
@@ -347,6 +383,7 @@ export class Login extends ConOperaciones implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+    this.prepararGoogle();
     // En pantallas grandes se deja el cursor listo en el primer campo vacío (en móvil no, para no abrir el teclado).
     if (typeof window !== 'undefined' && window.matchMedia?.('(min-width: 900px) and (pointer: fine)')?.matches) {
       this.enfocar(this.correo ? (this.esEstudiante() ? 'codigo' : 'clave') : 'correo');
@@ -433,6 +470,55 @@ export class Login extends ConOperaciones implements AfterViewInit {
       undefined,
       () => this.sacudir(),
     );
+  }
+
+  /** Carga el botón oficial de Google solo si el servidor tiene configurado el ID de cliente. */
+  private prepararGoogle(): void {
+    if (typeof document === 'undefined') { return; }
+    this.sesiones.clienteGoogle().subscribe({
+      next: ({ clientId }) => { if (clientId) { this.cargarScriptGoogle(clientId); } },
+      error: () => { /* sin servidor: se queda el botón de respaldo */ },
+    });
+  }
+
+  private cargarScriptGoogle(clientId: string): void {
+    const iniciar = () => {
+      const gsi = (window as unknown as { google?: { accounts: { id: Record<string, (...a: unknown[]) => void> } } }).google;
+      const destino = this.botonGoogle()?.nativeElement;
+      if (!gsi || !destino) { return; }
+      gsi.accounts.id['initialize']({
+        client_id: clientId,
+        callback: (r: { credential: string }) => this.zona.run(() => this.ingresarConGoogle(r.credential)),
+        ux_mode: 'popup',
+      });
+      const ancho = Math.min(400, Math.max(200, Math.round(destino.parentElement?.getBoundingClientRect().width ?? 320)));
+      gsi.accounts.id['renderButton'](destino, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', locale: 'es', width: ancho });
+      this.googleListo.set(true);
+    };
+    if ((window as unknown as { google?: unknown }).google) { iniciar(); return; }
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = () => this.zona.run(iniciar);
+    document.head.appendChild(s);
+  }
+
+  private ingresarConGoogle(credencial: string): void {
+    this.operar(
+      this.sesiones.iniciarGoogle(credencial, this.recordar),
+      () => void this.router.navigate(['/inicio']),
+      undefined,
+      () => this.sacudir(),
+    );
+  }
+
+  /** Si Google no cargó (sin conexión o sin ID de cliente), se avisa en lugar de fallar en silencio. */
+  protected googleNoDisponible(): void {
+    this.error.set(null);
+    clearTimeout(this.temporizadorInfo);
+    this.temporizadorInfo = setTimeout(() => this.info.set(null), 7000);
+    this.info.set('El ingreso con Google no está disponible en este momento. Usa tu correo y contraseña.');
   }
 
   /** Solo con «Recordarme» marcado se conserva el correo (nunca la contraseña ni el código) en este navegador. */

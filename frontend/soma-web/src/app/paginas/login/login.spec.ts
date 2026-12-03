@@ -112,10 +112,12 @@ describe('Login', () => {
     expect(JSON.stringify(localStorage)).not.toContain('secreta');
   });
 
-  it('no ofrece Google ni registro: las cuentas las crea el administrador', async () => {
-    const { el } = await crear();
-    expect(el.textContent).not.toContain('Google');
+  it('ofrece un solo botón de Google (sin registro) que avisa si no está disponible', async () => {
+    const { fixture, el } = await crear();
+    expect(el.querySelectorAll('.sociales button').length).toBe(1);
     expect(el.textContent).not.toContain('Regístrate');
-    expect(sesion.clienteGoogle).not.toHaveBeenCalled();
+    el.querySelector<HTMLButtonElement>('.social-ancho')!.click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Google no está disponible');
   });
 });
