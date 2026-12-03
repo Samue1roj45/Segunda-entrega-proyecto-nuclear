@@ -39,6 +39,17 @@ public class ServicioAdministracionDocentesImpl implements ServicioAdministracio
     private ServicioAvisos avisos;
     @Autowired(required = false)
     private ServicioAutorizacion autorizacion;
+    @Autowired(required = false)
+    private org.springframework.security.crypto.password.PasswordEncoder codificador;
+    @Autowired(required = false)
+    private co.edu.humboldt.plataformacasos.invitaciones.AvisoCuentaDocente avisoCuenta;
+
+    /** Misma regla que la cuenta de un estudiante invitado: 8 a 72 caracteres, con mayúscula, minúscula y número. */
+    static void validarContrasena(String c) {
+        if (c.length() < 8 || c.length() > 72 || !c.matches(".*[A-Z].*") || !c.matches(".*[a-z].*") || !c.matches(".*\\d.*")) {
+            throw new SolicitudInvalidaException("La contraseña debe tener entre 8 y 72 caracteres, con mayúscula, minúscula y número.");
+        }
+    }
 
     private void dejarConstancia(String accion, String detalle, Long docenteAfectado, String avisoParaDocente) {
         if (avisos == null) { return; }
@@ -74,8 +85,20 @@ public class ServicioAdministracionDocentesImpl implements ServicioAdministracio
         if (usuarioRepositorio.existsByCorreoInstitucional(correoNormalizado)) {
             throw new ConflictoException(MensajesAdministracion.CORREO_DUPLICADO);
         }
-        Usuario docente = usuarioRepositorio.save(Usuario.nuevoDocente(correoNormalizado, nombre));
+        String contrasena = datos.contrasena();
+        boolean conClave = contrasena != null && !contrasena.isBlank();
+        if (conClave) {
+            validarContrasena(contrasena);
+        }
+        Usuario nuevo = Usuario.nuevoDocente(correoNormalizado, nombre);
+        if (conClave && codificador != null) {
+            nuevo.definirClaveHash(codificador.encode(contrasena));
+        }
+        Usuario docente = usuarioRepositorio.save(nuevo);
         dejarConstancia("DOCENTE_CREADO", "Se creó el docente " + docente.getNombreCompleto() + " (" + correoNormalizado + ")", null, null);
+        if (conClave && avisoCuenta != null) {
+            avisoCuenta.avisar(correoNormalizado, docente.getNombreCompleto());
+        }
         return DocenteDTO.de(docente);
     }
 

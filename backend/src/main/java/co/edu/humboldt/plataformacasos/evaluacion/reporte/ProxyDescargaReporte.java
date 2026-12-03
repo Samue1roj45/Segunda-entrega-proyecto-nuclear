@@ -30,17 +30,17 @@ public class ProxyDescargaReporte implements DescargaReporte {
 
     @Override
     @Transactional(readOnly = true)
-    public ArchivoReporte pdf(Long practicaId, Long estudianteId) {
-        return real.pdfDe(filasAutorizadas(practicaId, estudianteId));
+    public ArchivoReporte pdf(Long practicaId, Long estudianteId, Long casoId) {
+        return real.pdfDe(filasAutorizadas(practicaId, estudianteId, casoId), casoId);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ArchivoReporte excel(Long practicaId, Long estudianteId) {
-        return real.excelDe(filasAutorizadas(practicaId, estudianteId));
+    public ArchivoReporte excel(Long practicaId, Long estudianteId, Long casoId) {
+        return real.excelDe(filasAutorizadas(practicaId, estudianteId, casoId), casoId);
     }
 
-    private List<FilaReporteEvaluacion> filasAutorizadas(Long practicaId, Long estudianteId) {
+    private List<FilaReporteEvaluacion> filasAutorizadas(Long practicaId, Long estudianteId, Long casoId) {
         ActorActual actor = acceso.exigirActor();
         acceso.exigirPermisoDeConsulta(actor, Permiso.DESCARGAR_REPORTES);
         Long estudianteFiltro = estudianteId;
@@ -53,7 +53,7 @@ public class ProxyDescargaReporte implements DescargaReporte {
         if (practicaId != null && (actor.esDocente() || actor.esAdmin())) {
             acceso.exigirPracticaDocente(practicaId, actor);
         }
-        return real.filas(practicaId, estudianteFiltro).stream()
+        return real.filas(practicaId, estudianteFiltro, casoId).stream()
                 .filter(fila -> acceso.visible(actor, fila.practicaId(), fila.estudianteId()))
                 .toList();
     }

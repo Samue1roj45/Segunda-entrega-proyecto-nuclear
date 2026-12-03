@@ -28,6 +28,27 @@ import { SomaApiService } from '../../core/soma-api.service';
       @if (error(); as e) { <p class="alerta-error" role="alert">{{ e }}</p> }
       @if (aviso(); as a) { <p class="aviso-ok" role="status">{{ a }}</p> }
 
+      @if (puedeReportes()) {
+        <section class="cristal bloque">
+          <h3>Reportes por caso</h3>
+          <p class="ayuda">Cada reporte reúne todas las sesiones de un caso: estudiantes, intentos, estado y nota oficial.</p>
+          @if (casosReporte().length === 0) { <p class="suave">Todavía no tienes casos con sesiones para reportar.</p> }
+          @else {
+            <form class="filtros" (ngSubmit)="$event.preventDefault()">
+              <label class="campo-f">Caso
+                <select name="casoReporte" [(ngModel)]="casoReporte">
+                  @for (c of casosReporte(); track c.id) { <option [ngValue]="c.id">{{ c.nombre }}</option> }
+                </select>
+              </label>
+              @if (casoElegido(); as c) {
+                <button type="button" class="boton-primario" [disabled]="reportes.generandoCaso('pdf', c.id)" (click)="reportes.descargarCaso('pdf', c.id, c.nombre)">{{ reportes.generandoCaso('pdf', c.id) ? 'Generando…' : 'Reporte PDF' }}</button>
+                <button type="button" class="boton-suave" [disabled]="reportes.generandoCaso('xlsx', c.id)" (click)="reportes.descargarCaso('xlsx', c.id, c.nombre)">{{ reportes.generandoCaso('xlsx', c.id) ? 'Generando…' : 'Reporte Excel' }}</button>
+              }
+            </form>
+          }
+        </section>
+      }
+
       <section class="cristal bloque">
         <form class="filtros" (ngSubmit)="buscar()">
           <label class="campo-f">ID de sesión<input name="p" type="number" min="1" [(ngModel)]="practica" /></label>
@@ -38,10 +59,6 @@ import { SomaApiService } from '../../core/soma-api.service';
           <div class="acciones" style="margin-top:.9rem">
             <button type="button" class="boton-suave" [disabled]="ocupado()" (click)="evaluar()">Cerrar intentos pendientes</button>
             <button type="button" class="boton-suave" [disabled]="ocupado()" (click)="publicar()">Publicar calificaciones</button>
-            @if (puedeReportes()) {
-              <button type="button" class="boton-suave" [disabled]="reportes.generando('pdf', practica)" (click)="descargar('pdf')">{{ reportes.generando('pdf', practica) ? 'Generando…' : 'Reporte PDF' }}</button>
-              <button type="button" class="boton-suave" [disabled]="reportes.generando('xlsx', practica)" (click)="descargar('xlsx')">{{ reportes.generando('xlsx', practica) ? 'Generando…' : 'Reporte Excel' }}</button>
-            }
           </div>
           <p class="ayuda">«Cerrar intentos pendientes» evalúa los intentos incompletos o sin responder. «Publicar calificaciones» envía a cada estudiante, por correo, la nota de cada uno de sus intentos.</p>
         }
@@ -221,6 +238,10 @@ export class ResultadosDocente implements OnInit {
   protected readonly aviso = signal<string | null>(null);
   protected practica: number | null = null;
   protected estudiante: number | null = null;
+  /** Casos del docente que se pueden reportar (de sus casos o, si no los gestiona, de sus sesiones). */
+  protected readonly casosReporte = signal<{ id: number; nombre: string }[]>([]);
+  protected casoReporte: number | null = null;
+  protected casoElegido(): { id: number; nombre: string } | null { return this.casosReporte().find((c) => c.id === this.casoReporte) ?? null; }
   protected textoRetro = '';
 
   protected readonly reportes = inject(ReportesService);
@@ -306,6 +327,19 @@ export class ResultadosDocente implements OnInit {
     if (q.get('practica')) { this.practica = Number(q.get('practica')); }
     if (q.get('estudiante')) { this.estudiante = Number(q.get('estudiante')); }
     this.buscar();
+    this.cargarCasosReporte();
+  }
+
+  private cargarCasosReporte(): void {
+    const poner = (l: { id: number; nombre: string }[]): void => {
+      const unicos = [...new Map(l.map((c) => [c.id, c])).values()].sort((a, b) => a.nombre.localeCompare(b.nombre));
+      this.casosReporte.set(unicos);
+      if (unicos.length && !unicos.some((c) => c.id === this.casoReporte)) { this.casoReporte = unicos[0].id; }
+    };
+    this.api.sesiones().subscribe({
+      next: (ss) => poner(ss.map((x) => ({ id: x.idCaso, nombre: x.nombreCaso }))),
+      error: () => this.api.casos().subscribe({ next: (cs) => poner(cs.map((c) => ({ id: c.id, nombre: c.nombre }))), error: () => poner([]) }),
+    });
   }
 
   protected buscar(): void {
@@ -378,8 +412,5 @@ export class ResultadosDocente implements OnInit {
     });
   }
 
-  protected descargar(formato: 'pdf' | 'xlsx'): void {
-    this.reportes.descargar(formato, this.practica, this.estudiante);
-  }
 
 }

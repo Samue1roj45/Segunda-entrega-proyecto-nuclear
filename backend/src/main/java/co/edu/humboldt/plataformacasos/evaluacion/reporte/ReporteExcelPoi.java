@@ -124,7 +124,7 @@ public final class ReporteExcelPoi {
             b.setCellValue(d[1]);
             b.setCellStyle(e.valor);
         }
-        hoja.createRow(r + 1).createCell(0).setCellValue("La nota va de 0 a 5,0. Cada fila de la hoja «evaluacion» es un intento; la nota oficial es la que eligió el docente.");
+        hoja.createRow(r + 1).createCell(0).setCellValue("Las notas están en la escala del caso. Cada fila de la hoja «evaluacion» es un intento; la nota oficial es la que eligió el docente.");
     }
 
     private static void txt(Row row, int col, String valor, CellStyle estilo) {

@@ -29,22 +29,31 @@ import com.lowagie.text.pdf.PdfWriter;
  */
 public final class ReportePdfOpenPdf {
 
-    private static final Color MORADO = new Color(0x3B, 0x2A, 0x63);
-    private static final Color LAVANDA = new Color(0xDC, 0xD3, 0xF2);
-    private static final Color TARJETA = new Color(0xF3, 0xEF, 0xFA);
-    private static final Color CEBRA = new Color(0xFA, 0xF8, 0xFD);
-    private static final Color OFICIAL = new Color(0xE8, 0xF5, 0xEC);
-    private static final Color LINEA = new Color(0xE4, 0xDD, 0xF3);
-    private static final Color TEXTO = new Color(0x2B, 0x22, 0x3F);
-    private static final Color GRIS = new Color(0x6B, 0x63, 0x7C);
-    private static final Color VERDE = new Color(0x1E, 0x7B, 0x4B);
-    private static final Color AMBAR = new Color(0x9A, 0x67, 0x00);
-    private static final Color ROJO = new Color(0xB3, 0x26, 0x1E);
+    // Paleta de la interfaz web (styles.css): lavandas, morado de acento y tinta.
+    private static final Color MORADO = new Color(0x5A, 0x3F, 0xB0);
+    private static final Color MORADO_OSCURO = new Color(0x2B, 0x21, 0x50);
+    private static final Color LAVANDA = new Color(0xE6, 0xDE, 0xFB);
+    private static final Color FONDO = new Color(0xF4, 0xF0, 0xFE);
+    private static final Color TARJETA = Color.WHITE;
+    private static final Color BORDE = new Color(0xD6, 0xCB, 0xF5);
+    private static final Color CEBRA = new Color(0xF8, 0xF5, 0xFF);
+    private static final Color OFICIAL = new Color(0xE9, 0xF5, 0xEF);
+    private static final Color LINEA = new Color(0xE6, 0xE0, 0xF5);
+    private static final Color TEXTO = new Color(0x3A, 0x31, 0x50);
+    private static final Color GRIS = new Color(0x6E, 0x65, 0x85);
+    private static final Color VERDE = new Color(0x3F, 0x8F, 0x6B);
+    private static final Color AMBAR = new Color(0xA8, 0x6B, 0x00);
+    private static final Color ROJO = new Color(0xB5, 0x52, 0x3B);
 
     private ReportePdfOpenPdf() {
     }
 
     public static byte[] generar(List<FilaReporteEvaluacion> filas) {
+        return generar(filas, null);
+    }
+
+    /** @param caso nombre del caso del reporte (se muestra en el encabezado); null si no aplica. */
+    public static byte[] generar(List<FilaReporteEvaluacion> filas, String caso) {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         Document document = new Document(PageSize.A4.rotate(), 36, 36, 32, 44);
         try {
@@ -52,7 +61,7 @@ public final class ReportePdfOpenPdf {
             writer.setCompressionLevel(0);
             writer.setPageEvent(new PiePagina());
             document.open();
-            document.add(encabezado());
+            document.add(encabezado(caso));
             document.add(espacio(10));
             if (filas.isEmpty()) {
                 document.add(new Paragraph("Sin registros visibles para el actor autenticado.", fuente(10, false, GRIS)));
@@ -64,7 +73,7 @@ public final class ReportePdfOpenPdf {
                 document.add(tabla(filas));
                 document.add(espacio(8));
                 document.add(new Paragraph("Cada fila es un intento y los intentos no se combinan. La nota oficial es la que eligió el docente; "
-                        + "la nota va de 0 a 5,0.", fuente(8, false, GRIS)));
+                        + "las notas están en la escala del caso.", fuente(8, false, GRIS)));
             }
             document.close();
         } catch (DocumentException ex) {
@@ -75,27 +84,65 @@ public final class ReportePdfOpenPdf {
 
     // ------------------------------------------------------------------ bloques
 
-    private static PdfPTable encabezado() throws DocumentException {
-        PdfPTable t = new PdfPTable(new float[] {3f, 1.2f});
+    private static PdfPTable encabezado(String caso) throws DocumentException {
+        PdfPTable t = new PdfPTable(new float[] {0.55f, 3.2f, 1.4f});
         t.setWidthPercentage(100);
-        Phrase izquierda = new Phrase();
-        izquierda.add(new com.lowagie.text.Chunk("Reporte de evaluación\n", fuente(20, true, Color.WHITE)));
-        izquierda.add(new com.lowagie.text.Chunk("SOMA · Simulador de casos de Psicología", fuente(9.5f, false, LAVANDA)));
-        PdfPCell a = new PdfPCell(izquierda);
-        a.setBackgroundColor(MORADO);
-        a.setBorder(Rectangle.NO_BORDER);
-        a.setPadding(14);
-        a.setPaddingLeft(18);
-        t.addCell(a);
-        PdfPCell b = new PdfPCell(new Phrase("Generado el\n" + EtiquetasReporte.FECHA_HORA.format(LocalDateTime.now()), fuente(9, false, LAVANDA)));
-        b.setBackgroundColor(MORADO);
+        PdfPCell logo = new PdfPCell();
+        try (var in = ReportePdfOpenPdf.class.getResourceAsStream("/reporte/logo-soma.png")) {
+            if (in != null) {
+                com.lowagie.text.Image img = com.lowagie.text.Image.getInstance(in.readAllBytes());
+                img.scaleToFit(52, 52);
+                logo = new PdfPCell(img, false);
+            }
+        } catch (java.io.IOException e) {
+            logo = new PdfPCell(new Phrase(""));
+        }
+        logo.setBackgroundColor(TARJETA);
+        logo.setBorder(Rectangle.NO_BORDER);
+        logo.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        logo.setHorizontalAlignment(Element.ALIGN_CENTER);
+        logo.setPadding(10);
+        t.addCell(logo);
+        PdfPCell c = new PdfPCell();
+        Paragraph marca = new Paragraph("SOMA", serif(26, MORADO_OSCURO));
+        marca.setLeading(26);
+        c.addElement(marca);
+        Paragraph lema = new Paragraph("SIMULACIONES PARA EL APRENDIZAJE EN PSICOLOGÍA SOCIAL", fuente(6.5f, false, GRIS));
+        lema.setLeading(10);
+        c.addElement(lema);
+        Paragraph titulo = new Paragraph("Reporte de evaluación" + (caso == null || caso.isBlank() ? "" : " · " + caso), serif(15, MORADO));
+        titulo.setLeading(20);
+        c.addElement(titulo);
+        c.setBackgroundColor(TARJETA);
+        c.setBorder(Rectangle.NO_BORDER);
+        c.setVerticalAlignment(Element.ALIGN_MIDDLE);
+        c.setPaddingTop(8);
+        c.setPaddingBottom(10);
+        t.addCell(c);
+        Phrase der = new Phrase();
+        der.add(new com.lowagie.text.Chunk("Generado el\n", fuente(8, false, GRIS)));
+        der.add(new com.lowagie.text.Chunk(EtiquetasReporte.FECHA_HORA.format(LocalDateTime.now()), fuente(10, true, TEXTO)));
+        PdfPCell b = new PdfPCell(der);
+        b.setBackgroundColor(TARJETA);
         b.setBorder(Rectangle.NO_BORDER);
         b.setHorizontalAlignment(Element.ALIGN_RIGHT);
         b.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        b.setPadding(14);
-        b.setPaddingRight(18);
+        b.setPaddingRight(16);
         t.addCell(b);
-        return t;
+        PdfPTable marco = new PdfPTable(1);
+        marco.setWidthPercentage(100);
+        PdfPCell m = new PdfPCell(t);
+        m.setBorderColor(BORDE);
+        m.setBorderWidth(1);
+        m.setBackgroundColor(TARJETA);
+        m.setPadding(2);
+        marco.addCell(m);
+        PdfPCell barra = new PdfPCell(new Phrase(" ", fuente(1, false, MORADO)));
+        barra.setFixedHeight(4);
+        barra.setBackgroundColor(MORADO);
+        barra.setBorder(Rectangle.NO_BORDER);
+        marco.addCell(barra);
+        return marco;
     }
 
     private static Paragraph contexto(List<FilaReporteEvaluacion> filas) {
@@ -122,12 +169,12 @@ public final class ReportePdfOpenPdf {
         t.setWidthPercentage(100);
         for (String[] tarjeta : tarjetas) {
             Phrase f = new Phrase();
-            f.add(new com.lowagie.text.Chunk(tarjeta[0] + "\n", fuente(20, true, MORADO)));
+            f.add(new com.lowagie.text.Chunk(tarjeta[0] + "\n", serif(22, MORADO)));
             f.add(new com.lowagie.text.Chunk(tarjeta[1], fuente(8.5f, false, GRIS)));
             PdfPCell c = new PdfPCell(f);
             c.setBackgroundColor(TARJETA);
-            c.setBorderColor(Color.WHITE);
-            c.setBorderWidth(3);
+            c.setBorderColor(FONDO);
+            c.setBorderWidth(4);
             c.setHorizontalAlignment(Element.ALIGN_CENTER);
             c.setPaddingTop(8);
             c.setPaddingBottom(9);
@@ -151,7 +198,7 @@ public final class ReportePdfOpenPdf {
         for (int i = 0; i < titulos.length; i++) {
             boolean izq = titulos[i].equals("Estudiante") || titulos[i].equals("Sesión");
             PdfPCell c = new PdfPCell(new Phrase(titulos[i], fuente(8.5f, true, Color.WHITE)));
-            c.setBackgroundColor(MORADO);
+            c.setBackgroundColor(MORADO_OSCURO);
             c.setBorder(Rectangle.NO_BORDER);
             c.setHorizontalAlignment(izq ? Element.ALIGN_LEFT : Element.ALIGN_CENTER);
             c.setVerticalAlignment(Element.ALIGN_MIDDLE);
@@ -216,6 +263,10 @@ public final class ReportePdfOpenPdf {
         return FontFactory.getFont(negrita ? FontFactory.HELVETICA_BOLD : FontFactory.HELVETICA, tam, Font.NORMAL, color);
     }
 
+    private static Font serif(float tam, Color color) {
+        return FontFactory.getFont(FontFactory.TIMES_ROMAN, tam, Font.NORMAL, color);
+    }
+
     private static Paragraph espacio(float alto) {
         Paragraph p = new Paragraph(" ", fuente(alto, false, Color.WHITE));
         p.setLeading(alto);
@@ -238,6 +289,16 @@ public final class ReportePdfOpenPdf {
         private BaseFont base;
 
         @Override
+        public void onStartPage(PdfWriter writer, Document document) {
+            PdfContentByte fondo = writer.getDirectContentUnder();
+            fondo.saveState();
+            fondo.setColorFill(FONDO);
+            fondo.rectangle(0, 0, document.getPageSize().getWidth(), document.getPageSize().getHeight());
+            fondo.fill();
+            fondo.restoreState();
+        }
+
+        @Override
         public void onEndPage(PdfWriter writer, Document document) {
             try {
                 if (base == null) {
@@ -248,7 +309,7 @@ public final class ReportePdfOpenPdf {
             }
             PdfContentByte cb = writer.getDirectContent();
             float y = document.bottom() - 22;
-            cb.setColorStroke(LINEA);
+            cb.setColorStroke(BORDE);
             cb.setLineWidth(0.7f);
             cb.moveTo(document.left(), y + 12);
             cb.lineTo(document.right(), y + 12);
@@ -257,7 +318,7 @@ public final class ReportePdfOpenPdf {
             cb.setFontAndSize(base, 8);
             cb.setColorFill(GRIS);
             cb.setTextMatrix(document.left(), y);
-            cb.showText("SOMA · Reporte de evaluación");
+            cb.showText("SOMA · Simulaciones para el aprendizaje en Psicología Social · Reporte de evaluación");
             cb.endText();
             String pagina = "Página " + writer.getPageNumber();
             cb.beginText();

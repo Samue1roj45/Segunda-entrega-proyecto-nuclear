@@ -44,8 +44,8 @@ class ProxyDescargaReporteTest {
     void estudianteNoDescargaReporteAjeno() {
         when(acceso.exigirActor()).thenReturn(new ActorActual(10L, 10L, null, Rol.ESTUDIANTE));
         assertThrows(AccesoDenegadoException.class, () -> proxy.pdf(1L, 11L));
-        verify(real, never()).filas(any(), any());
-        verify(real, never()).pdfDe(any());
+        verify(real, never()).filas(any(), any(), any());
+        verify(real, never()).pdfDe(any(), any());
     }
 
     @Test
@@ -56,7 +56,7 @@ class ProxyDescargaReporteTest {
                 .when(acceso).exigirPracticaDocente(1L, ajeno);
 
         assertThrows(AccesoDenegadoException.class, () -> proxy.excel(1L, null));
-        verify(real, never()).filas(anyLong(), any());
+        verify(real, never()).filas(anyLong(), any(), any());
     }
 
     @Test
@@ -66,14 +66,14 @@ class ProxyDescargaReporteTest {
         FilaReporteEvaluacion ajena = fila(9L, 11L, new BigDecimal("80.00"), "FINALIZADA");
         ArchivoReporte archivo = new ArchivoReporte("r.pdf", FachadaReportes.PDF, new byte[] {1});
         when(acceso.exigirActor()).thenReturn(docente);
-        when(real.filas(1L, null)).thenReturn(List.of(propia, ajena));
+        when(real.filas(1L, null, null)).thenReturn(List.of(propia, ajena));
         when(acceso.visible(docente, 1L, 10L)).thenReturn(true);
         when(acceso.visible(docente, 9L, 11L)).thenReturn(false);
-        when(real.pdfDe(List.of(propia))).thenReturn(archivo);
+        when(real.pdfDe(List.of(propia), null)).thenReturn(archivo);
 
         assertEquals(archivo, proxy.pdf(1L, null));
         verify(acceso).exigirPracticaDocente(1L, docente);
-        verify(real).pdfDe(List.of(propia));
+        verify(real).pdfDe(List.of(propia), null);
         assertEquals(new BigDecimal("0.00"), propia.notaFinal());
     }
 

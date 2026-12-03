@@ -33,8 +33,12 @@ const PERMISOS_DOCENTE: { clave: Permiso; titulo: string; ayuda: string }[] = [
           <h3>Nuevo docente</h3>
           <div class="rejilla-2">
             <label class="campo-f">Nombre completo<input name="n" [(ngModel)]="nombre" required maxlength="150" /></label>
-            <label class="campo-f">Correo institucional<input name="c" type="email" [(ngModel)]="correo" required maxlength="150" /></label>
+            <label class="campo-f">Correo institucional<input name="c" type="email" [(ngModel)]="correo" required maxlength="150" placeholder="nombre@unihumboldt.edu.co" /></label>
+            <label class="campo-f">Contraseña<input name="k" [type]="verClave ? 'text' : 'password'" [(ngModel)]="clave" required minlength="8" maxlength="72" autocomplete="new-password" /></label>
+            <label class="campo-f">Repite la contraseña<input name="k2" [type]="verClave ? 'text' : 'password'" [(ngModel)]="clave2" required maxlength="72" autocomplete="new-password" /></label>
           </div>
+          <label style="display:flex;gap:.5rem;align-items:center;margin-top:.6rem"><input type="checkbox" name="ver" [(ngModel)]="verClave" /> Mostrar contraseña</label>
+          <p class="ayuda">8 caracteres o más, con una mayúscula, una minúscula y un número. Al crearlo, el docente recibe un correo con el enlace para iniciar sesión; la contraseña entrégasela tú.</p>
           <div class="acciones"><button class="boton-primario" type="submit" [disabled]="ocupado()">Crear docente</button></div>
         </form>
       </section>
@@ -94,10 +98,20 @@ export class Docentes implements OnInit {
   protected tiene(d: Docente, p: Permiso): boolean { return this.actuales(d).has(p); }
   protected alternar(d: Docente, p: Permiso, activo: boolean): void { const s = this.actuales(d); if (activo) { s.add(p); } else { s.delete(p); } }
 
+  protected clave = '';
+  protected clave2 = '';
+  protected verClave = false;
+
   protected crear(): void {
-    this.error.set(null); this.aviso.set(null); this.ocupado.set(true);
-    this.api.crearDocente(this.nombre.trim(), this.correo.trim().toLowerCase()).subscribe({
-      next: (d) => { this.ocupado.set(false); this.aviso.set(`Docente ${d.nombreCompleto} creado. Asígnale los permisos que necesita.`); this.nombre = ''; this.correo = ''; this.cargar(); },
+    this.error.set(null); this.aviso.set(null);
+    const c = this.clave;
+    if (c.length < 8 || c.length > 72 || !/[A-Z]/.test(c) || !/[a-z]/.test(c) || !/\d/.test(c)) {
+      this.error.set('La contraseña debe tener entre 8 y 72 caracteres, con mayúscula, minúscula y número.'); return;
+    }
+    if (c !== this.clave2) { this.error.set('Las contraseñas no coinciden.'); return; }
+    this.ocupado.set(true);
+    this.api.crearDocente(this.nombre.trim(), this.correo.trim().toLowerCase(), c).subscribe({
+      next: (d) => { this.ocupado.set(false); this.aviso.set(`Docente ${d.nombreCompleto} creado. Le enviamos un correo a ${d.correoInstitucional} con el enlace para iniciar sesión. Asígnale los permisos que necesita.`); this.nombre = ''; this.correo = ''; this.clave = ''; this.clave2 = ''; this.cargar(); },
       error: (e: HttpErrorResponse) => { this.ocupado.set(false); this.error.set(mensajeDeError(e)); },
     });
   }

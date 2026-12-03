@@ -22,15 +22,17 @@ public class ReporteControlador {
     @GetMapping("/evaluacion.pdf")
     public ResponseEntity<byte[]> pdf(
             @RequestParam(required = false) Long practica,
-            @RequestParam(required = false) Long estudiante) {
-        return archivo(descarga.pdf(practica, estudiante));
+            @RequestParam(required = false) Long estudiante,
+            @RequestParam(required = false) Long caso) {
+        return archivo(descarga.pdf(practica, estudiante, caso));
     }
 
     @GetMapping("/evaluacion.xlsx")
     public ResponseEntity<byte[]> excel(
             @RequestParam(required = false) Long practica,
-            @RequestParam(required = false) Long estudiante) {
-        return archivo(descarga.excel(practica, estudiante));
+            @RequestParam(required = false) Long estudiante,
+            @RequestParam(required = false) Long caso) {
+        return archivo(descarga.excel(practica, estudiante, caso));
     }
 
     private ResponseEntity<byte[]> archivo(ArchivoReporte reporte) {

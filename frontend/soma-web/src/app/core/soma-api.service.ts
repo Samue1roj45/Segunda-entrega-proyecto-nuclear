@@ -190,13 +190,13 @@ export class SomaApiService {
     return this.http.post<M.Retroalimentacion>('/api/retroalimentaciones', { participacionId, texto });
   }
   /** Descarga de reportes: el navegador necesita el archivo como binario. */
-  reporte(formato: 'pdf' | 'xlsx', practica?: number | null, estudiante?: number | null): Observable<Blob> {
-    return this.http.get(`/api/reportes/evaluacion.${formato}`, { params: filtros({ practica, estudiante }), responseType: 'blob' });
+  reporte(formato: 'pdf' | 'xlsx', practica?: number | null, estudiante?: number | null, caso?: number | null): Observable<Blob> {
+    return this.http.get(`/api/reportes/evaluacion.${formato}`, { params: filtros({ practica, estudiante, caso }), responseType: 'blob' });
   }
 
   // ---------- Administración ----------
   docentes(): Observable<M.Docente[]> { return this.http.get<M.Docente[]>('/api/admin/docentes'); }
-  crearDocente(nombreCompleto: string, correoInstitucional: string): Observable<M.Docente> { return this.http.post<M.Docente>('/api/admin/docentes', { nombreCompleto, correoInstitucional }); }
+  crearDocente(nombreCompleto: string, correoInstitucional: string, contrasena?: string): Observable<M.Docente> { return this.http.post<M.Docente>('/api/admin/docentes', { nombreCompleto, correoInstitucional, contrasena }); }
   estudiantesAdmin(): Observable<EstudianteAdmin[]> { return this.http.get<EstudianteAdmin[]>('/api/admin/estudiantes'); }
   crearEstudiante(nombreCompleto: string, correoInstitucional: string): Observable<EstudianteAdmin> { return this.http.post<EstudianteAdmin>('/api/admin/estudiantes', { nombreCompleto, correoInstitucional }); }
   asignarPermisos(id: number, permisos: string[]): Observable<M.Docente> { return this.http.put<M.Docente>(`/api/admin/docentes/${id}/permisos`, { permisos }); }

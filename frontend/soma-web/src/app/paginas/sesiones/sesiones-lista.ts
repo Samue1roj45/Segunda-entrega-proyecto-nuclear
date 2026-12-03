@@ -43,8 +43,8 @@ import { SomaApiService } from '../../core/soma-api.service';
                 @if (s.accionesPermitidas.includes('INICIAR')) { <button type="button" class="boton-primario boton-chico" [disabled]="ocupado()" (click)="iniciar(s)">Iniciar</button> }
                 @if (s.accionesPermitidas.includes('FINALIZAR')) { <button type="button" class="boton-peligro boton-chico" [disabled]="ocupado()" (click)="finalizar(s)">Finalizar</button> }
                 @if (puedeReportes()) {
-                  <button type="button" class="boton-suave boton-chico" [disabled]="reportes.generando('pdf', s.idPractica)" (click)="reportes.descargar('pdf', s.idPractica)" title="Descargar reporte PDF">{{ reportes.generando('pdf', s.idPractica) ? 'Generando…' : 'PDF' }}</button>
-                  <button type="button" class="boton-suave boton-chico" [disabled]="reportes.generando('xlsx', s.idPractica)" (click)="reportes.descargar('xlsx', s.idPractica)" title="Descargar reporte Excel">{{ reportes.generando('xlsx', s.idPractica) ? 'Generando…' : 'Excel' }}</button>
+                  <button type="button" class="boton-suave boton-chico" [disabled]="reportes.generandoCaso('pdf', s.idCaso)" (click)="reportes.descargarCaso('pdf', s.idCaso, s.nombreCaso)" title="Reporte PDF del caso (todas sus sesiones)">{{ reportes.generandoCaso('pdf', s.idCaso) ? 'Generando…' : 'PDF del caso' }}</button>
+                  <button type="button" class="boton-suave boton-chico" [disabled]="reportes.generandoCaso('xlsx', s.idCaso)" (click)="reportes.descargarCaso('xlsx', s.idCaso, s.nombreCaso)" title="Reporte Excel del caso (todas sus sesiones)">{{ reportes.generandoCaso('xlsx', s.idCaso) ? 'Generando…' : 'Excel del caso' }}</button>
                 }
               </div>
             </article>

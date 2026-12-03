@@ -170,6 +170,11 @@ public class Usuario {
         return fechaCreacion;
     }
 
+    /** Guarda la contraseña ya codificada (BCrypt); nunca el texto plano. */
+    public void definirClaveHash(String hash) {
+        this.claveHash = hash;
+    }
+
     public String getClaveHash() {
         return claveHash;
     }

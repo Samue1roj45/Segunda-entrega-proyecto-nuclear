@@ -31,27 +31,54 @@ public class FachadaReportes {
     private final ResultadoRepositorio resultados;
     private final NotaOficialRepositorio notasOficiales;
     private final CatalogoAcademico catalogo;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     public FachadaReportes(
             ParticipacionRepositorio participaciones,
             ResultadoRepositorio resultados,
             NotaOficialRepositorio notasOficiales,
-            CatalogoAcademico catalogo) {
+            CatalogoAcademico catalogo,
+            org.springframework.jdbc.core.JdbcTemplate jdbc) {
         this.participaciones = participaciones;
         this.resultados = resultados;
         this.notasOficiales = notasOficiales;
         this.catalogo = catalogo;
+        this.jdbc = jdbc;
     }
 
     ArchivoReporte pdfDe(List<FilaReporteEvaluacion> filas) {
-        return new ArchivoReporte("reporte-evaluacion.pdf", PDF, ReportePdfOpenPdf.generar(filas));
+        return pdfDe(filas, null);
     }
 
     ArchivoReporte excelDe(List<FilaReporteEvaluacion> filas) {
-        return new ArchivoReporte("reporte-evaluacion.xlsx", XLSX, ReporteExcelPoi.generar(filas));
+        return excelDe(filas, null);
+    }
+
+    ArchivoReporte pdfDe(List<FilaReporteEvaluacion> filas, Long casoId) {
+        return new ArchivoReporte(nombreArchivo(casoId, "pdf"), PDF, ReportePdfOpenPdf.generar(filas, nombreCaso(casoId)));
+    }
+
+    ArchivoReporte excelDe(List<FilaReporteEvaluacion> filas, Long casoId) {
+        return new ArchivoReporte(nombreArchivo(casoId, "xlsx"), XLSX, ReporteExcelPoi.generar(filas));
+    }
+
+    private static String nombreArchivo(Long casoId, String extension) {
+        return "reporte-evaluacion" + (casoId == null ? "" : "-caso-" + casoId) + "." + extension;
+    }
+
+    /** Nombre del caso para el encabezado del reporte; null si no se pidió por caso o no existe. */
+    String nombreCaso(Long casoId) {
+        if (casoId == null) {
+            return null;
+        }
+        return jdbc.queryForList("SELECT nombre FROM casos_estudio WHERE id_caso = ?", String.class, casoId).stream().findFirst().orElse(null);
     }
 
     List<FilaReporteEvaluacion> filas(Long practicaId, Long estudianteId) {
+        return filas(practicaId, estudianteId, null);
+    }
+
+    List<FilaReporteEvaluacion> filas(Long practicaId, Long estudianteId, Long casoId) {
         Map<Long, Resultado> porParticipacion = resultados.findAllByOrderByIdDesc().stream()
                 .filter(r -> r.getParticipacion() != null)
                 .collect(Collectors.toMap(r -> r.getParticipacion().getId(), Function.identity(), (a, b) -> a));
@@ -64,6 +91,8 @@ public class FachadaReportes {
         return participaciones.findAllByOrderByIdDesc().stream()
                 .filter(p -> practicaId == null || Objects.equals(p.getPracticaId(), practicaId))
                 .filter(p -> estudianteId == null || Objects.equals(p.getEstudianteId(), estudianteId))
+                .filter(p -> casoId == null || catalogo.buscarPractica(p.getPracticaId())
+                        .map(pr -> Objects.equals(pr.casoId(), casoId)).orElse(false))
                 .sorted(Comparator
                         .comparing(Participacion::getPracticaId, Comparator.nullsLast(Long::compareTo))
                         .thenComparing(Participacion::getEstudianteId, Comparator.nullsLast(Long::compareTo))
