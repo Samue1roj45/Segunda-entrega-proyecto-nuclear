@@ -7,6 +7,7 @@ import co.edu.humboldt.plataformacasos.sesiones.dominio.DatosRepeticion;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -39,12 +40,24 @@ public class RepeticionRepositorio {
 
     public Optional<DatosRepeticion> cargar(Long idAutorizacion) {
         return autorizaciones.buscar(idAutorizacion).flatMap(a -> sesiones.buscar(a.idPractica()).map(p -> {
-            int usados = (int) participaciones.intentosDeAutorizacion(idAutorizacion).stream()
-                    .filter(IntentoParticipacion::cuentaComoIntento).count();
+            List<IntentoParticipacion> intentos = participaciones.intentosDeAutorizacion(idAutorizacion);
+            int usados = (int) intentos.stream().filter(IntentoParticipacion::cuentaComoIntento).count();
+            boolean enCurso = intentos.stream().anyMatch(IntentoParticipacion::enCurso);
             Long creador = casos.resumen(p.idCaso()).docenteId();
             return new DatosRepeticion(a.estado(), creador, p.idDocente(), p.estado(), usados,
-                    contarRepeticiones(idAutorizacion));
+                    contarRepeticiones(idAutorizacion), enCurso);
         }));
+    }
+
+    /**
+     * Bloquea la fila de la autorización hasta el fin de la transacción ({@code SELECT ... FOR UPDATE}). Dos solicitudes
+     * de repetición para el mismo estudiante quedan en fila: la segunda espera, vuelve a contar y la cadena la rechaza.
+     * Debe ser la primera lectura de la transacción para que, en MySQL (REPEATABLE READ), las lecturas siguientes vean
+     * lo que confirmó la solicitud anterior. Si la autorización no existe no bloquea nada y {@link #cargar} responde vacío.
+     */
+    public void bloquearAutorizacion(Long idAutorizacion) {
+        jdbc.queryForList("SELECT id_autorizacion FROM autorizaciones WHERE id_autorizacion = ? FOR UPDATE",
+                Long.class, idAutorizacion);
     }
 
     public int contarRepeticiones(Long idAutorizacion) {

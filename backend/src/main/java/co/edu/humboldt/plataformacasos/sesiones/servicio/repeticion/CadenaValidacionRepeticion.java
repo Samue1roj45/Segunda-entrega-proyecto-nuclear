@@ -16,6 +16,7 @@ public class CadenaValidacionRepeticion {
         ValidadorRepeticion activa = new ValidadorAutorizacionActiva();
         activa.siguiente(new ValidadorDocenteCreador())
               .siguiente(new ValidadorSesionNoFinalizada())
+              .siguiente(new ValidadorIntentoEnCurso())
               .siguiente(new ValidadorLimiteRepeticiones());
         this.cabeza = activa;
     }

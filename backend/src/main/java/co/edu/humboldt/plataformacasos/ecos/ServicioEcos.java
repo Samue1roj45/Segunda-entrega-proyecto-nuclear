@@ -40,6 +40,8 @@ public class ServicioEcos {
     private static final Pattern VERSION = Pattern.compile("^[0-9a-f]{32}$");
     private static final Set<String> PROTAGONISTAS = Set.of("Andrea", "Mateo");
     private static final Set<String> DESENLACES = Set.of("FIN_SOSTENIDA", "FIN_FRAGIL", "FIN_ROTA");
+    /** Tope de oportunidades por estudiante que puede alcanzarse con repeticiones (misma regla que RF-25). */
+    static final int MAX_OPORTUNIDADES = 2;
 
     private record Fila(String id, String estudianteId, String casoVersion, int intento, String estado,
                         LocalDateTime canjeadaEn, LocalDateTime venceEn) {
@@ -333,8 +335,22 @@ public class ServicioEcos {
     /** Un intento más para un estudiante del docente (por ejemplo, si el juego se cerró antes de terminar). */
     @Transactional
     public EstudianteDocente concederRepeticion(Long docenteId, long estudianteId) {
+        jdbc.queryForList("SELECT id FROM usuario WHERE id = ? FOR UPDATE", Long.class, estudianteId);
         if (jdbc.queryForObject("SELECT COUNT(*) FROM docente_estudiante WHERE docente_id = ? AND estudiante_id = ?", Integer.class, docenteId, estudianteId) == 0) {
             throw new EcosException(HttpStatus.NOT_FOUND, "ESTUDIANTE_NO_ENCONTRADO", "Ese estudiante no está en tu lista.");
+        }
+        String estudiante = String.valueOf(estudianteId);
+        if (maximo(estudiante) >= MAX_OPORTUNIDADES) {
+            throw new EcosException(HttpStatus.CONFLICT, "REPETICION_NO_DISPONIBLE",
+                    "Ese estudiante ya tiene sus dos oportunidades; no se puede conceder otra.");
+        }
+        LocalDateTime limiteToken = LocalDateTime.now(reloj).minusHours(propiedades.horasToken());
+        Integer jugando = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM ecos_sesion WHERE estudiante_id = ? AND estado = 'CANJEADA' AND canjeada_en > ?",
+                Integer.class, estudiante, Timestamp.valueOf(limiteToken));
+        if (jugando != null && jugando > 0) {
+            throw new EcosException(HttpStatus.CONFLICT, "INTENTO_EN_CURSO",
+                    "El estudiante está jugando: espera a que termine ese intento para conceder otro.");
         }
         jdbc.update("INSERT INTO ecos_repeticion (estudiante_id, docente_id, concedida_en) VALUES (?,?,?)", String.valueOf(estudianteId), docenteId, ahora());
         return estudiantesDelDocente(docenteId).stream().filter(e -> e.id() == estudianteId).findFirst().orElseThrow();

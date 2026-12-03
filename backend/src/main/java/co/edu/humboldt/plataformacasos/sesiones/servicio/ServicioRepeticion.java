@@ -27,6 +27,7 @@ public class ServicioRepeticion {
 
     @Transactional
     public IntentosDto autorizar(Long idAutorizacion, Long idDocente, String motivo) {
+        repo.bloquearAutorizacion(idAutorizacion);
         DatosRepeticion datos = cargar(idAutorizacion);
         cadena.validar(new SolicitudRepeticion(idAutorizacion, idDocente, motivo, datos));
         repo.autorizar(idAutorizacion, idDocente, motivo);
