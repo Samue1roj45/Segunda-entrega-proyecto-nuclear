@@ -136,8 +136,8 @@ class ReporteApiTest {
                 .getResponse()
                 .getContentAsByteArray();
         String pdfTxt = new String(pdf);
-        assertTrue(pdfTxt.contains("INCOMPLETA"));
-        assertTrue(pdfTxt.contains("AUSENCIA"));
+        assertTrue(pdfTxt.contains("Incompleta"));
+        assertTrue(pdfTxt.contains("Ausencia"));
         assertTrue(pdfTxt.contains("est1@uni.edu"));
         assertTrue(pdfTxt.contains("est2@uni.edu"));
 

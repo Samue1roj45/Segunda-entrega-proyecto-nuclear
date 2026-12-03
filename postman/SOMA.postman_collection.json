@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "4d92ed28-3e96-57bb-9152-1199ae19d563",
-    "name": "SOMA · Backend único (módulos 1 a 6)",
+    "name": "SOMA · Backend único (módulos 1 a 6, invitaciones, Ecos de una decisión)",
     "description": "Pruebas en orden del backend único. Ejecutar de arriba abajo sobre una base nueva con el perfil pruebas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -316,13 +316,13 @@
                 "login"
               ]
             },
-            "description": "El correo debe ser institucional: responde 400.",
+            "description": "El correo debe ser de un dominio permitido: con otro dominio responde 400.",
             "auth": {
               "type": "noauth"
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"correoInstitucional\": \"ana.perez@gmail.com\",\n  \"codigoAutorizacion\": \"CODIGO_VALIDO_01\"\n}",
+              "raw": "{\n  \"correoInstitucional\": \"ana.perez@otrodominio.com\",\n  \"codigoAutorizacion\": \"CODIGO_VALIDO_01\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -513,7 +513,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"permisos\": [\n    \"GESTIONAR_CASOS\",\n    \"PROGRAMAR_SESIONES\",\n    \"CONSULTAR_PARTICIPACIONES\",\n    \"DESCARGAR_REPORTES\",\n    \"REGISTRAR_RETROALIMENTACION\",\n    \"AUTORIZAR_REPETICION\"\n  ]\n}",
+              "raw": "{\n  \"permisos\": [\n    \"GESTIONAR_CASOS\",\n    \"PROGRAMAR_SESIONES\",\n    \"CONSULTAR_PARTICIPACIONES\",\n    \"DESCARGAR_REPORTES\",\n    \"REGISTRAR_RETROALIMENTACION\",\n    \"AUTORIZAR_REPETICION\",\n    \"INVITAR_ESTUDIANTES\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -984,6 +984,179 @@
           ]
         },
         {
+          "name": "2.7a RF-06 Agregar una segunda pregunta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/casos/{{caso_id}}/escenarios/{{escenario_id}}/preguntas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "casos",
+                "{{caso_id}}",
+                "escenarios",
+                "{{escenario_id}}",
+                "preguntas"
+              ]
+            },
+            "description": "Guarda pregunta_id.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"¿Qué acción ayuda a romper el efecto espectador?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('2.7a responde 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.environment.set('pregunta2_id', j.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.7b RF-07 Opción A de la segunda pregunta (correcta)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/casos/{{caso_id}}/preguntas/{{pregunta2_id}}/respuestas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "casos",
+                "{{caso_id}}",
+                "preguntas",
+                "{{pregunta2_id}}",
+                "respuestas"
+              ]
+            },
+            "description": "Opción con código, texto, si es correcta, porcentaje y justificación (RF-08). Guarda respuesta_a_id.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"A\",\n  \"texto\": \"Pedir ayuda a una persona concreta y asignarle una tarea\",\n  \"esCorrecta\": true,\n  \"porcentaje\": 100,\n  \"justificacion\": \"Señalar a alguien concreto reduce la difusión de la responsabilidad.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('2.7b responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.7c RF-07 Opción B de la segunda pregunta (incorrecta)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/casos/{{caso_id}}/preguntas/{{pregunta2_id}}/respuestas",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "casos",
+                "{{caso_id}}",
+                "preguntas",
+                "{{pregunta2_id}}",
+                "respuestas"
+              ]
+            },
+            "description": "Opción con código, texto, si es correcta, porcentaje y justificación (RF-08). Guarda respuesta_a_id.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"B\",\n  \"texto\": \"Esperar a que alguien más tome la iniciativa\",\n  \"esCorrecta\": false,\n  \"porcentaje\": 0,\n  \"justificacion\": \"Esperar es justamente lo que mantiene la inacción del grupo.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('2.7c responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "2.8 RF-17 Asociar la rúbrica",
           "request": {
             "method": "PUT",
@@ -1315,14 +1488,14 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/casos/1/herramientas",
+              "raw": "{{base_url}}/api/casos/{{caso_id}}/herramientas",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "casos",
-                "1",
+                "{{caso_id}}",
                 "herramientas"
               ]
             },
@@ -1704,14 +1877,14 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/sesiones/1/iniciar",
+              "raw": "{{base_url}}/api/sesiones/{{sesion_id}}/iniciar",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "sesiones",
-                "1",
+                "{{sesion_id}}",
                 "iniciar"
               ]
             },
@@ -1776,7 +1949,7 @@
                 "exec": [
                   "pm.test('3.10 responde 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
-                  "pm.environment.set('autorizacion_id', j.find(a => a.idPractica === 1).idAutorizacion);"
+                  "pm.environment.set('autorizacion_id', j.find(a => a.idPractica === Number(pm.environment.get('sesion_id'))).idAutorizacion);"
                 ]
               }
             }
@@ -2392,7 +2565,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/participaciones?practica=1",
+              "raw": "{{base_url}}/api/participaciones?practica={{sesion_id}}",
               "host": [
                 "{{base_url}}"
               ],
@@ -2403,7 +2576,7 @@
               "query": [
                 {
                   "key": "practica",
-                  "value": "1"
+                  "value": "{{sesion_id}}"
                 }
               ]
             },
@@ -2592,14 +2765,14 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/sesiones/1/finalizar",
+              "raw": "{{base_url}}/api/sesiones/{{sesion_id}}/finalizar",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "sesiones",
-                "1",
+                "{{sesion_id}}",
                 "finalizar"
               ]
             },
@@ -2635,7 +2808,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/participaciones?practica=1",
+              "raw": "{{base_url}}/api/participaciones?practica={{sesion_id}}",
               "host": [
                 "{{base_url}}"
               ],
@@ -2646,7 +2819,7 @@
               "query": [
                 {
                   "key": "practica",
-                  "value": "1"
+                  "value": "{{sesion_id}}"
                 }
               ]
             },
@@ -2710,7 +2883,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"practicaId\": 1,\n  \"estudianteId\": 4,\n  \"participacionId\": {{participacion_id}}\n}",
+              "raw": "{\n  \"practicaId\": {{sesion_id}},\n  \"estudianteId\": 4,\n  \"participacionId\": {{participacion_id}}\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2736,7 +2909,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/resultados/notas-oficiales?practica=1",
+              "raw": "{{base_url}}/api/resultados/notas-oficiales?practica={{sesion_id}}",
               "host": [
                 "{{base_url}}"
               ],
@@ -2748,7 +2921,7 @@
               "query": [
                 {
                   "key": "practica",
-                  "value": "1"
+                  "value": "{{sesion_id}}"
                 }
               ]
             },
@@ -2874,7 +3047,7 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/resultados/practica/1/publicar-calificaciones",
+              "raw": "{{base_url}}/api/resultados/practica/{{sesion_id}}/publicar-calificaciones",
               "host": [
                 "{{base_url}}"
               ],
@@ -2882,7 +3055,7 @@
                 "api",
                 "resultados",
                 "practica",
-                "1",
+                "{{sesion_id}}",
                 "publicar-calificaciones"
               ]
             },
@@ -2955,7 +3128,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/reportes/evaluacion.pdf?practica=1",
+              "raw": "{{base_url}}/api/reportes/evaluacion.pdf?practica={{sesion_id}}",
               "host": [
                 "{{base_url}}"
               ],
@@ -2967,7 +3140,7 @@
               "query": [
                 {
                   "key": "practica",
-                  "value": "1"
+                  "value": "{{sesion_id}}"
                 }
               ]
             },
@@ -3001,7 +3174,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/reportes/evaluacion.xlsx?practica=1",
+              "raw": "{{base_url}}/api/reportes/evaluacion.xlsx?practica={{sesion_id}}",
               "host": [
                 "{{base_url}}"
               ],
@@ -3013,7 +3186,7 @@
               "query": [
                 {
                   "key": "practica",
-                  "value": "1"
+                  "value": "{{sesion_id}}"
                 }
               ]
             },
@@ -3089,7 +3262,7 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "{{base_url}}/api/resultados/practica/1/evaluar-pendientes",
+              "raw": "{{base_url}}/api/resultados/practica/{{sesion_id}}/evaluar-pendientes",
               "host": [
                 "{{base_url}}"
               ],
@@ -3097,7 +3270,7 @@
                 "api",
                 "resultados",
                 "practica",
-                "1",
+                "{{sesion_id}}",
                 "evaluar-pendientes"
               ]
             },
@@ -3120,6 +3293,1459 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('5.18 responde 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7 · Invitaciones, registro y login con Google",
+      "item": [
+        {
+          "name": "7.1 Invitar a un estudiante por correo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "description": "El docente invita (permiso INVITAR_ESTUDIANTES). El enlace viaja por correo y también se devuelve al docente. Guarda invitacion_token.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correos\": [\"{{correo_invitado}}\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('correo_invitado', 'estudiante.' + Date.now() + '@institucion.edu.co');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.1 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('7.1 contenido esperado', () => { pm.expect(j[0].resultado).to.eql('ENVIADA'); pm.expect(j[0].enlace).to.include('/registro/'); });",
+                  "pm.environment.set('invitacion_token', j[0].enlace.split('/registro/')[1]);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.2 Invitar con un correo de otro dominio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "description": "Solo se aceptan los dominios institucionales configurados.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correos\": [\"alguien@otrodominio.com\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.2 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('7.2 contenido esperado', () => { pm.expect(pm.response.json()[0].resultado).to.eql('DOMINIO_INVALIDO'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.3 Listar mis invitaciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.3 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "const mia = j.find(x => x.correo === pm.environment.get('correo_invitado'));",
+                  "pm.test('7.3 contenido esperado', () => { pm.expect(mia.estado).to.eql('PENDIENTE'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.4 Abrir el enlace de la invitación (público)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/publica/{{invitacion_token}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "publica",
+                "{{invitacion_token}}"
+              ]
+            },
+            "description": "Sin sesión: muestra a qué correo y de qué docente es la invitación.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.4 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('7.4 contenido esperado', () => { pm.expect(pm.response.json().correo).to.eql(pm.environment.get('correo_invitado')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.5 Registro con una contraseña débil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/publica/{{invitacion_token}}/aceptar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "publica",
+                "{{invitacion_token}}",
+                "aceptar"
+              ]
+            },
+            "description": "Mínimo 8 caracteres con mayúscula, minúscula y número.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Estudiante de Postman\",\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"1020304050\",\n  \"fechaNacimiento\": \"2002-05-14\",\n  \"telefono\": \"3001234567\",\n  \"contrasena\": \"123\",\n  \"aceptaTratamientoDatos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.5 responde 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.6 Crear la cuenta del estudiante",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/publica/{{invitacion_token}}/aceptar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "publica",
+                "{{invitacion_token}}",
+                "aceptar"
+              ]
+            },
+            "description": "El estudiante elige su contraseña (se guarda con BCrypt) y queda vinculado al docente.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Estudiante de Postman\",\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"1020304050\",\n  \"fechaNacimiento\": \"2002-05-14\",\n  \"telefono\": \"3001234567\",\n  \"contrasena\": \"Clave-Postman-01\",\n  \"aceptaTratamientoDatos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.6 responde 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.7 Reusar el enlace ya usado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/publica/{{invitacion_token}}/aceptar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "publica",
+                "{{invitacion_token}}",
+                "aceptar"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Otra Persona\",\n  \"tipoDocumento\": \"CC\",\n  \"numeroDocumento\": \"1020304052\",\n  \"fechaNacimiento\": \"2002-05-14\",\n  \"telefono\": \"3001234567\",\n  \"contrasena\": \"Clave-Postman-01\",\n  \"aceptaTratamientoDatos\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.7 responde 410', () => pm.response.to.have.status(410));",
+                  "pm.test('7.7 contenido esperado', () => { pm.expect(pm.response.json().codigo).to.eql('INVITACION_USADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.8 Ingresar con la contraseña propia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/estudiantes/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "estudiantes",
+                "login"
+              ]
+            },
+            "description": "La pantalla de ingreso del estudiante pide «Contraseña»: el campo se llama codigoAutorizacion. Guarda token_estudiante_nuevo.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correoInstitucional\": \"{{correo_invitado}}\",\n  \"codigoAutorizacion\": \"Clave-Postman-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.8 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.environment.set('token_estudiante_nuevo', j.token);",
+                  "pm.test('7.8 contenido esperado', () => { pm.expect(j.correoInstitucional).to.eql(pm.environment.get('correo_invitado')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.9 Invitar a otro correo (para reenviar y cancelar)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correos\": [\"{{correo_invitado2}}\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('correo_invitado2', 'pendiente.' + Date.now() + '@institucion.edu.co');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.9 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('7.9 contenido esperado', () => { pm.expect(pm.response.json()[0].resultado).to.eql('ENVIADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.10 Reenviar la invitación",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{invitacion2_id}}/reenviar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{invitacion2_id}}",
+                "reenviar"
+              ]
+            },
+            "description": "Genera un enlace nuevo; el anterior deja de servir.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({url: pm.environment.get('base_url') + '/api/invitaciones', method: 'GET', header: {Authorization: 'Bearer ' + pm.environment.get('token_docente')}}, (e, r) => { const m = r.json().find(x => x.correo === pm.environment.get('correo_invitado2')); pm.environment.set('invitacion2_id', m.id); });"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.10 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('7.10 contenido esperado', () => { pm.expect(pm.response.json().resultado).to.eql('REENVIADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.11 Cancelar la invitación",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones/{{invitacion2_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones",
+                "{{invitacion2_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.11 responde 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.12 Estudiante intenta invitar (sin permiso)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/invitaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "invitaciones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correos\": [\"x@institucion.edu.co\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.12 responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.13 Configuración de Google (pública)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/google/config",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "google",
+                "config"
+              ]
+            },
+            "description": "El frontend lo usa para mostrar el botón «Continuar con Google». Vacío = no configurado.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.13 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('7.13 contenido esperado', () => { pm.expect(pm.response.json()).to.have.property('clientId'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.14 Google con una credencial falsa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/google",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "google"
+              ]
+            },
+            "description": "Sin GOOGLE_CLIENT_ID responde 400; con él, 401: nunca entra.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credencial\": \"credencial-falsa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('7.14 responde 400/401', () => pm.expect([400, 401]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8 · Ecos de una decisión (caso + conexión con el juego)",
+      "item": [
+        {
+          "name": "8.1 Ecos aparece entre los casos del docente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/casos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "casos"
+              ]
+            },
+            "description": "En la plataforma «Ecos de una decisión» es un caso más: se crea publicado con su banco real de preguntas.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.1 responde 200', () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json().find(x => x.nombre === 'Ecos de una decisión');",
+                  "pm.test('8.1 contenido esperado', () => { pm.expect(e.estado).to.eql('PUBLICADO'); });",
+                  "pm.environment.set('caso_ecos_id', e.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.2 Pedir crear el caso de Ecos otra vez",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/crear-caso",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "crear-caso"
+              ]
+            },
+            "description": "Idempotente: si ya lo tiene responde 409 CASO_YA_EXISTE.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.2 responde 201/409', () => pm.expect([201, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.3 Ver el caso de Ecos (escenarios, preguntas y rúbrica)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/casos/{{caso_ecos_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "casos",
+                "{{caso_ecos_id}}"
+              ]
+            },
+            "description": "3 escenarios y 14 preguntas (100 puntos) con su rúbrica de 8 criterios.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.3 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('8.3 contenido esperado', () => { pm.expect(j.escenarios.length).to.eql(3); const n = j.escenarios.reduce((s, e) => s + e.preguntas.length, 0); pm.expect(n).to.eql(14); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.4 Mis intentos (estudiante nuevo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/mis-intentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "mis-intentos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.4 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('8.4 contenido esperado', () => { pm.expect(j.disponible).to.eql(true); pm.expect(j.maxIntentos).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.5 Crear la sesión de juego (código para Unreal)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "Código XXXX-XXXX de un solo uso (30 min) y enlace ecos:// que abre el juego.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.5 responde 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('8.5 contenido esperado', () => { pm.expect(j.codigo).to.match(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/); pm.expect(j.enlace).to.include('ecos://iniciar'); });",
+                  "pm.environment.set('ecos_codigo', j.codigo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.6 El juego canjea el código (sin sesión web)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones/{{ecos_codigo}}/canje",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones",
+                "{{ecos_codigo}}",
+                "canje"
+              ]
+            },
+            "description": "Entrega el token del juego (6 h) y la versión del banco de preguntas.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.6 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('8.6 contenido esperado', () => { pm.expect(j.contrato).to.eql('ecos-soma/1'); pm.expect(j.reanudar).to.eql(false); });",
+                  "pm.environment.set('ecos_token_juego', j.token);",
+                  "pm.environment.set('ecos_sesion_id', j.sesionId);",
+                  "pm.environment.set('ecos_version', j.caso.version);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.7 Reusar el código",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones/{{ecos_codigo}}/canje",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones",
+                "{{ecos_codigo}}",
+                "canje"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.7 responde 409', () => pm.response.to.have.status(409));",
+                  "pm.test('8.7 contenido esperado', () => { pm.expect(pm.response.json().codigo).to.eql('SESION_YA_USADA'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.8 Evento del juego sin token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones/{{ecos_sesion_id}}/eventos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones",
+                "{{ecos_sesion_id}}",
+                "eventos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"envioId\": \"{{$guid}}\",\n  \"punto\": \"Acto3_Inicio\",\n  \"acto\": 3,\n  \"fecha\": \"2026-12-03T08:30:00-05:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.8 responde 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.9 Evento del juego (llegada al acto 3)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones/{{ecos_sesion_id}}/eventos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones",
+                "{{ecos_sesion_id}}",
+                "eventos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ecos_token_juego}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"envioId\": \"{{$guid}}\",\n  \"punto\": \"Acto3_Inicio\",\n  \"acto\": 3,\n  \"fecha\": \"2026-12-03T08:30:00-05:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.9 responde 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.10 El juego envía el resultado (14 respuestas)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones/{{ecos_sesion_id}}/resultado",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones",
+                "{{ecos_sesion_id}}",
+                "resultado"
+              ]
+            },
+            "description": "SOMA recalcula la nota con sus propias reglas (todas correctas = 100 puntos, 5.0, Superior). Con respuestas distintas la nota baja.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{ecos_token_juego}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contrato\": \"ecos-soma/1\",\n  \"envioId\": \"{{$guid}}\",\n  \"sesionId\": \"{{ecos_sesion_id}}\",\n  \"intento\": 1,\n  \"caso\": {\n    \"id\": \"Caso1\",\n    \"version\": \"{{ecos_version}}\"\n  },\n  \"juego\": {\n    \"build\": \"demo\",\n    \"motor\": \"5.8\"\n  },\n  \"inicio\": \"2026-12-03T08:20:00-05:00\",\n  \"fin\": \"2026-12-03T08:50:00-05:00\",\n  \"segundosParticipacion\": 0.1,\n  \"protagonista\": \"Andrea\",\n  \"respuestas\": [\n    {\n      \"preguntaId\": \"N2\",\n      \"opcionId\": \"B\"\n    },\n    {\n      \"preguntaId\": \"N1\",\n      \"opcionId\": \"B\"\n    },\n    {\n      \"preguntaId\": \"E1_Q1\",\n      \"opcionId\": \"B\"\n    },\n    {\n      \"preguntaId\": \"N3\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"N4\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"E1_Q2\",\n      \"opcionId\": \"B\"\n    },\n    {\n      \"preguntaId\": \"N5\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"N6\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"E1_Q3\",\n      \"opcionId\": \"D\"\n    },\n    {\n      \"preguntaId\": \"E2_Q1\",\n      \"opcionId\": \"B\"\n    },\n    {\n      \"preguntaId\": \"N7\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"N8\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"E2_Q2\",\n      \"opcionId\": \"A\"\n    },\n    {\n      \"preguntaId\": \"E2_Q3\",\n      \"opcionId\": \"C\"\n    }\n  ],\n  \"desenlace\": \"FIN_SOSTENIDA\",\n  \"indicadores\": {\n    \"medidas\": 4\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.10 responde 201', () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test('8.10 contenido esperado', () => { pm.expect(j.puntaje).to.eql(100); pm.expect(j.nota).to.eql(5); pm.expect(j.nivel).to.eql('Superior'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.11 Mis intentos tras jugar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/mis-intentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "mis-intentos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.11 responde 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('8.11 contenido esperado', () => { pm.expect(j.disponible).to.eql(false); pm.expect(j.intentos[0].nota).to.eql(5); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.12 Mis estudiantes (docente)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/mis-estudiantes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "mis-estudiantes"
+              ]
+            },
+            "description": "Los estudiantes que aceptaron su invitación, con sus intentos y su mejor nota.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.12 responde 200', () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json().find(x => x.correo === pm.environment.get('correo_invitado'));",
+                  "pm.test('8.12 contenido esperado', () => { pm.expect(m.mejorNota).to.eql(5); pm.expect(m.intentosUsados).to.eql(1); });",
+                  "pm.environment.set('ecos_estudiante_id', m.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.13 Conceder una repetición",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/mis-estudiantes/{{ecos_estudiante_id}}/repeticion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "mis-estudiantes",
+                "{{ecos_estudiante_id}}",
+                "repeticion"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_docente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Falla de conexión durante el juego\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.13 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('8.13 contenido esperado', () => { pm.expect(pm.response.json().intentosMaximos).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.14 El estudiante vuelve a tener un intento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/mis-intentos",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "mis-intentos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.14 responde 200', () => pm.response.to.have.status(200));",
+                  "pm.test('8.14 contenido esperado', () => { pm.expect(pm.response.json().disponible).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.15 Estudiante intenta crear el caso (sin permiso)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/crear-caso",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "crear-caso"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.15 responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.16 Estudiante intenta ver Mis estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/mis-estudiantes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "mis-estudiantes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_estudiante_nuevo}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.16 responde 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8.17 Crear sesión de juego sin iniciar sesión",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ecos/v1/sesiones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ecos",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('8.17 responde 401', () => pm.response.to.have.status(401));"
                 ]
               }
             }

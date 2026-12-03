@@ -29,7 +29,7 @@ class ReporteGeneradoresTest {
         try (XSSFWorkbook libro = new XSSFWorkbook(new ByteArrayInputStream(xlsx))) {
             Sheet hoja = libro.getSheet("evaluacion");
             assertEquals(0, hoja.getLastRowNum());
-            assertEquals("clasificacion", hoja.getRow(0).getCell(9).getStringCellValue());
+            assertEquals("Clasificación", hoja.getRow(0).getCell(9).getStringCellValue());
         }
     }
 }
